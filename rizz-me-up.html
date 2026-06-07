@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rizz Me Up 🔥</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink: #ff3c78;
+      --orange: #ff8c00;
+      --bg: #0a0a0a;
+      --card: rgba(255,255,255,0.035);
+      --border: rgba(255,255,255,0.08);
+      --muted: rgba(255,255,255,0.4);
+      --mono: 'DM Mono', monospace;
+      --serif: 'Playfair Display', Georgia, serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: var(--serif);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 80px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-1 {
+      top: -20%; left: -10%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,60,120,0.18) 0%, transparent 70%);
+      animation: blob1 8s ease-in-out infinite;
+    }
+    .blob-2 {
+      bottom: -20%; right: -10%;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(255,140,0,0.15) 0%, transparent 70%);
+      animation: blob2 10s ease-in-out infinite;
+    }
+
+    @keyframes blob1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(40px,30px) scale(1.1)} }
+    @keyframes blob2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-30px,-40px) scale(1.08)} }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(0.95)} }
+    @keyframes titleGlow {
+      0%,100%{text-shadow:0 0 30px rgba(255,60,120,0.5),0 0 60px rgba(255,140,0,0.3)}
+      50%{text-shadow:0 0 60px rgba(255,60,120,0.9),0 0 120px rgba(255,140,0,0.6)}
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+    @keyframes slideUp {
+      from{opacity:0;transform:translateY(24px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* Header */
+    .header {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding-top: 52px;
+      margin-bottom: 8px;
+    }
+    .header-emoji {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 8px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .title {
+      font-size: clamp(42px, 8vw, 72px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      background: linear-gradient(135deg, #ff3c78 0%, #ff8c00 50%, #ff3c78 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+    .subtitle {
+      color: rgba(255,255,255,0.35);
+      font-size: 12px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Card */
+    .card {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 560px;
+      margin-top: 36px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    /* Label */
+    .field-label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: var(--mono);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    /* Rizz level buttons */
+    .levels {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .level-btn {
+      flex: 1; min-width: 80px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--serif);
+      transition: all 0.2s ease;
+    }
+    .level-btn:hover { transform: scale(1.05); }
+    .level-btn.active {
+      border-color: rgba(255,60,120,0.6);
+      background: linear-gradient(135deg, rgba(255,60,120,0.25), rgba(255,140,0,0.2));
+      color: #fff;
+    }
+
+    /* Textarea */
+    textarea {
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 15px;
+      font-family: var(--serif);
+      resize: none;
+      line-height: 1.6;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 16px;
+    }
+    textarea::placeholder { color: rgba(255,255,255,0.25); }
+    textarea:focus {
+      outline: none;
+      border-color: rgba(255,60,120,0.7);
+      box-shadow: 0 0 0 3px rgba(255,60,120,0.15);
+    }
+    textarea.shake { animation: shake 0.5s ease; }
+
+    /* Screenshot upload */
+    .upload-area {
+      border: 1.5px dashed rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      background: rgba(255,255,255,0.02);
+      margin-bottom: 8px;
+    }
+    .upload-area:hover { border-color: rgba(255,60,120,0.4); }
+    .upload-area p { color: rgba(255,255,255,0.3); font-size: 14px; font-family: var(--mono); }
+    .upload-preview { max-height: 120px; border-radius: 8px; margin-bottom: 6px; }
+    .upload-hint { color: rgba(255,255,255,0.35); font-size: 12px; font-family: var(--mono); }
+    .remove-btn {
+      background: none; border: none;
+      color: rgba(255,80,80,0.7);
+      cursor: pointer; font-size: 12px;
+      font-family: var(--mono);
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* Go button */
+    .go-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #ff3c78, #ff8c00);
+      border: none;
+      border-radius: 16px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      font-family: var(--serif);
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 24px rgba(255,60,120,0.35);
+      transition: all 0.2s ease;
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .go-btn:hover:not(:disabled) {
+      transform: scale(1.03);
+      box-shadow: 0 8px 40px rgba(255,60,120,0.5);
+    }
+    .go-btn:active:not(:disabled) { transform: scale(0.98); }
+    .go-btn:disabled {
+      background: rgba(255,60,120,0.3);
+      cursor: not-allowed;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* Results */
+    .results-wrap {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 560px;
+      margin-top: 24px;
+    }
+    .results-label {
+      color: rgba(255,255,255,0.3);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: var(--mono);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .result-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      opacity: 0;
+      animation: slideUp 0.4s ease forwards;
+    }
+    .result-card:nth-child(1) { animation-delay: 0.05s; }
+    .result-card:nth-child(2) { animation-delay: 0.15s; }
+    .result-card:nth-child(3) { animation-delay: 0.25s; }
+
+    .result-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff3c78, #ff8c00);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 22px;
+      font-family: var(--mono);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .result-text {
+      flex: 1;
+      font-size: 15px;
+      line-height: 1.6;
+      font-family: var(--serif);
+      color: #fff;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 12px;
+      font-family: var(--mono);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.12); transform: scale(1.05); }
+    .copy-btn.copied { background: rgba(255,60,120,0.25); color: #ff3c78; border-color: rgba(255,60,120,0.3); }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(255,255,255,0.18);
+      font-size: 12px;
+      font-family: var(--mono);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- Header -->
+<div class="header">
+  <span class="header-emoji">🔥</span>
+  <h1 class="title">Rizz Me Up</h1>
+  <p class="subtitle">AI-powered sigma energy ✦ no cap</p>
+</div>
+
+<!-- Main Card -->
+<div class="card">
+
+  <!-- Rizz level -->
+  <label class="field-label">Select Your Rizz Level</label>
+  <div class="levels" id="levels">
+    <button class="level-btn" data-level="smooth">😏 Smooth</button>
+    <button class="level-btn active" data-level="flirty">😘 Flirty</button>
+    <button class="level-btn" data-level="sigma">😎 Sigma</button>
+    <button class="level-btn" data-level="goated">🔥 GOATED</button>
+  </div>
+
+  <!-- Text input -->
+  <label class="field-label">Paste the message / context</label>
+  <textarea id="msgInput" rows="4" placeholder='e.g. "hey what's up" or "she said she likes reading books..."'></textarea>
+
+  <!-- Screenshot upload -->
+  <label class="field-label">Or upload a screenshot</label>
+  <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+    <p id="uploadPlaceholder">📸 Upload chat screenshot</p>
+    <img id="uploadPreview" class="upload-preview" style="display:none" />
+    <p id="uploadHint" class="upload-hint" style="display:none">Tap to change 📸</p>
+  </div>
+  <button class="remove-btn" id="removeBtn" style="display:none" onclick="removeScreenshot()">✕ Remove screenshot</button>
+  <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImage(event)" />
+
+  <!-- CTA -->
+  <button class="go-btn" id="goBtn" onclick="getRizz()">
+    ✨ Rizz Me Up
+  </button>
+</div>
+
+<!-- Results -->
+<div class="results-wrap" id="resultsWrap" style="display:none">
+  <p class="results-label">✦ pick your line ✦</p>
+  <div id="resultsContainer"></div>
+  <p class="footer-note">use responsibly 😏 • rizz me up v1.0</p>
+</div>
+
+<script>
+  const SYSTEM_PROMPT = `You are RizzGPT — the world's most legendary rizz coach. Your job is to transform boring, dry, or awkward messages into smooth, confident, and charming replies that will make anyone swoon.
+
+Rules:
+- Always give exactly 3 alternative rizz responses, numbered 1, 2, 3
+- Each response should be on its own line starting with the number and a period
+- Keep it natural, not cringe — smooth confidence, not desperation
+- Match the rizz level requested: smooth (subtle charm), flirty (playful & fun), sigma (cool & unbothered), goated (legendary, unforgettable)
+- Short and punchy wins. No essays. Max 2 sentences per response.
+- Add a 🔥 rating (out of 5 fire emojis) at the end of each line
+- No preamble, no explanation, just the 3 rizz lines
+
+Format strictly:
+1. [rizz line here] 🔥🔥🔥
+2. [rizz line here] 🔥🔥🔥🔥
+3. [rizz line here] 🔥🔥🔥🔥🔥`;
+
+  let selectedLevel = "flirty";
+  let screenshotBase64 = null;
+  let screenshotType = "image/jpeg";
+
+  // Level buttons
+  document.getElementById("levels").addEventListener("click", (e) => {
+    const btn = e.target.closest(".level-btn");
+    if (!btn) return;
+    document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedLevel = btn.dataset.level;
+  });
+
+  // Image handling
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    screenshotType = file.type || "image/jpeg";
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const result = ev.target.result;
+      screenshotBase64 = result.split(",")[1];
+      document.getElementById("uploadPreview").src = result;
+      document.getElementById("uploadPreview").style.display = "block";
+      document.getElementById("uploadPlaceholder").style.display = "none";
+      document.getElementById("uploadHint").style.display = "block";
+      document.getElementById("removeBtn").style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeScreenshot() {
+    screenshotBase64 = null;
+    document.getElementById("uploadPreview").style.display = "none";
+    document.getElementById("uploadPlaceholder").style.display = "block";
+    document.getElementById("uploadHint").style.display = "none";
+    document.getElementById("removeBtn").style.display = "none";
+    document.getElementById("fileInput").value = "";
+  }
+
+  // Main fetch
+  async function getRizz() {
+    const inputText = document.getElementById("msgInput").value.trim();
+
+    if (!inputText && !screenshotBase64) {
+      const ta = document.getElementById("msgInput");
+      ta.classList.add("shake");
+      setTimeout(() => ta.classList.remove("shake"), 600);
+      return;
+    }
+
+    const btn = document.getElementById("goBtn");
+    btn.disabled = true;
+    btn.innerHTML = `<div class="spinner"></div> Cooking up the rizz...`;
+
+    document.getElementById("resultsWrap").style.display = "none";
+    document.getElementById("resultsContainer").innerHTML = "";
+
+    const levelLabels = { smooth: "Smooth", flirty: "Flirty", sigma: "Sigma", goated: "GOATED" };
+    const levelLabel = levelLabels[selectedLevel];
+
+    let userContent;
+    if (screenshotBase64) {
+      userContent = [
+        { type: "image", source: { type: "base64", media_type: screenshotType, data: screenshotBase64 } },
+        { type: "text", text: `This is a screenshot of a conversation. ${inputText ? `Context: ${inputText}. ` : ""}Give me ${levelLabel} level rizz responses to continue this chat.` }
+      ];
+    } else {
+      userContent = `Transform this message into ${levelLabel} rizz: "${inputText}"`;
+    }
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: "user", content: userContent }]
+        })
+      });
+
+      const data = await response.json();
+      const text = (data.content || []).map(b => b.text || "").join("\n");
+      const lines = text
+        .split("\n")
+        .map(l => l.trim())
+        .filter(l => /^[1-3]\./.test(l))
+        .map(l => l.replace(/^[1-3]\.\s*/, ""));
+
+      renderResults(lines.length ? lines : ["Bro even the AI is speechless... try again 😅"]);
+    } catch (err) {
+      renderResults(["Network error. Your rizz is too powerful for the servers. 🔥"]);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = "✨ Rizz Me Up";
+  }
+
+  function renderResults(lines) {
+    const container = document.getElementById("resultsContainer");
+    container.innerHTML = "";
+
+    lines.forEach((line, i) => {
+      const card = document.createElement("div");
+      card.className = "result-card";
+      card.innerHTML = `
+        <div class="result-num">${i + 1}</div>
+        <div class="result-text">${escapeHtml(line)}</div>
+        <button class="copy-btn" onclick="copyLine(this, '${escapeAttr(line)}')">copy</button>
+      `;
+      container.appendChild(card);
+    });
+
+    document.getElementById("resultsWrap").style.display = "block";
+  }
+
+  function copyLine(btn, text) {
+    const clean = text.replace(/🔥+$/, "").trim();
+    navigator.clipboard.writeText(clean).then(() => {
+      btn.textContent = "✓ copied!";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("copied"); }, 2000);
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function escapeAttr(str) {
+    return str.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  }
+</script>
+</body>
+</html>
